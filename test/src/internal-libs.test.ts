@@ -3,6 +3,7 @@ import { describe, it } from 'mocha'
 import { annotatedFunction, CrossLayerProps } from '@node-in-layers/core'
 import z from 'zod'
 import {
+  buildCrossLayerPropsForExpressRoute,
   nilAnnotatedFunctionToOpenApi,
   crossLayerPropsOpenApi,
 } from '../../src/internal-libs.js'
@@ -352,6 +353,37 @@ describe('/src/internal-libs.ts', () => {
         output: { anyOf: [{ type: 'null' }, errorObjectJson] },
       }
       assert.deepEqual(actual, expected)
+    })
+  })
+
+  describe('#buildCrossLayerPropsForExpressRoute()', () => {
+    it('should build RequestCrossLayerProps with logging ids, requestInfo, and extendedCrossLayerProps', () => {
+      const mockLogger = {
+        getIds: () => [{ requestId: 'req-123' }],
+      } as any
+      const mockReq = {
+        headers: { 'x-test': 'yes' },
+        body: {
+          foo: 'bar',
+          crossLayerProps: { logging: { ids: [{ traceId: 't-1' }] } },
+        },
+        query: {},
+        url: '/login',
+        method: 'POST',
+      } as any
+
+      const actual = buildCrossLayerPropsForExpressRoute(
+        mockReq,
+        { user: { id: 'u-1' } } as any,
+        mockLogger
+      )
+
+      assert.deepEqual(actual.logging?.ids, [
+        { traceId: 't-1' },
+        { requestId: 'req-123' },
+      ])
+      assert.equal(actual.requestInfo.headers['x-test'], 'yes')
+      assert.deepEqual((actual as any).user, { id: 'u-1' })
     })
   })
 })

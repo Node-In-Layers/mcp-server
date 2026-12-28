@@ -359,13 +359,24 @@ export type McpTool = McpToolSchema &
  * }
  * ```
  */
+/**
+ * Express route handler function for {@link ExpressRoute}.
+ * Receives `(req, res, crossLayerProps?)` — matching `@node-in-layers/rest-api`'s
+ * `ExpressControllerFunc` contract so NIL handlers work identically on both transports.
+ */
+export type ExpressRouteHandler = (
+  req: express.Request,
+  res: express.Response,
+  crossLayerProps?: RequestCrossLayerProps
+) => Promise<void> | void
+
 export type ExpressRoute = Readonly<{
   /** URL path for the route (e.g. `'/health'`). */
   path: string
   /** HTTP method for the route. */
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE'
-  /** Async Express request handler. */
-  handler: (req: express.Request, res: express.Response) => Promise<void>
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD'
+  /** Express request handler receiving `(req, res, crossLayerProps?)`. */
+  handler: ExpressRouteHandler
 }>
 
 /**

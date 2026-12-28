@@ -14,6 +14,7 @@ import {
   AuthInfo,
   McpTool,
   OpenApiFunctionDescription,
+  RequestCrossLayerProps,
   RequestInfo,
 } from './types.js'
 
@@ -460,6 +461,39 @@ export const buildMergedToolInput = (
   }
 
   return { mergedInput, mergedCrossLayerProps }
+}
+
+/**
+ * Builds canonical {@link RequestCrossLayerProps} for an Express `additionalRoute`
+ * handler so additional routes receive `(req, res, crossLayerProps)` just like
+ * `@node-in-layers/rest-api` routes instead of raw Express `(req, res, next)`.
+ */
+export const buildCrossLayerPropsForExpressRoute = (
+  req: express.Request,
+  extendedCrossLayerProps: CrossLayerProps | undefined,
+  logger: Logger
+): RequestCrossLayerProps => {
+  const requestInfo = buildRequestInfoFromExpressRequest(req)
+  const authInfo = buildAuthInfoFromReq(req)
+  const bodyCrossLayerProps =
+    req.body &&
+    typeof req.body === 'object' &&
+    !Array.isArray(req.body) &&
+    req.body.crossLayerProps &&
+    typeof req.body.crossLayerProps === 'object'
+      ? (req.body.crossLayerProps as CrossLayerProps)
+      : {}
+
+  return createCrossLayerProps(
+    logger,
+    combineCrossLayerProps(
+      combineCrossLayerProps(bodyCrossLayerProps, {
+        requestInfo,
+        ...(authInfo ? { authInfo } : {}),
+      }),
+      extendedCrossLayerProps || {}
+    )
+  ) as RequestCrossLayerProps
 }
 
 export const openApiToZodSchema = (

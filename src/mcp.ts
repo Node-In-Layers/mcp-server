@@ -35,6 +35,7 @@ import {
 import { create as createModelsMcp } from './models.js'
 import { create as createNilMcp } from './nil.js'
 import {
+  buildCrossLayerPropsForExpressRoute,
   buildMergedToolInput,
   isZodSchema,
   openApiToZodSchema,
@@ -400,7 +401,21 @@ const create = (
     }
 
     expressOpts.additionalRoutes?.forEach(route => {
-      app[route.method.toLowerCase()](route.path, route.handler)
+      app[route.method.toLowerCase()](
+        route.path,
+        _routeWrapper(async (req, res) => {
+          const requestId = randomUUID()
+          const logger = context.log
+            .getIdLogger('logRequest', 'requestId', requestId)
+            .applyData({ requestId })
+          const crossLayerProps = buildCrossLayerPropsForExpressRoute(
+            req,
+            req.extendedCrossLayerProps,
+            logger
+          )
+          await route.handler(req, res, crossLayerProps)
+        })
+      )
     })
 
     app.post(
