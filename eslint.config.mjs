@@ -77,7 +77,9 @@ export default [
       },
       'import/ignore': ['node_modules'],
       'import/resolver': {
-        typescript: true,
+        typescript: {
+          conditionNames: ['import', 'require', 'node', 'default'],
+        },
         node: {
           extensions: ['.ts', '.tsx'],
         },
