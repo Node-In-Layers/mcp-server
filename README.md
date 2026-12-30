@@ -1,5 +1,8 @@
 # MCP Server - A Node In Layers Package for building MCP Servers
 
+![Unit Tests](https://github.com/Node-In-Layers/mcp-server/actions/workflows/ut.yml/badge.svg?branch=main)
+[![Coverage Status](https://coveralls.io/repos/github/Node-In-Layers/mcp-server/badge.svg?branch=main)](https://coveralls.io/github/Node-In-Layers/mcp-server?branch=main)
+
 A Node In Layers package for building MCP servers. It exposes your domains, features, and model CRUDs as MCP tools so an AI can discover and call them. Companion library: `@node-in-layers/mcp-client` (shared protocols for features, models, and tools).
 
 This system is `self-describing` and automatically organizes tools into an optimized and efficient system, that reduces the total number of tools. This system also automatically includes prompting and examples that greatly increase AI tool selection and formatting accuracy in systems, to include in systems with hundreds, if not thousands of tools.

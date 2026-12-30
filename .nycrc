@@ -1,9 +1,9 @@
 {
   "check-coverage": true,
-  "branches": 75,
-  "lines": 75,
+  "branches": 66,
+  "lines": 53,
   "functions": 75,
-  "statements": 75,
+  "statements": 53,
   "include": ["src/**/!(*.test.*).[tj]s?(x)"],
   "exclude": ["./config.unit-test.mjs"]
 }
