@@ -156,8 +156,7 @@ const _listDomains = (context: FeaturesContext<McpServerConfig & Config>) => {
         !isErrorObject(featuresResult) && featuresResult.length > 0
 
       const cruds = context.features[domainName]?.cruds as
-        | Record<string, unknown>
-        | undefined
+        Record<string, unknown> | undefined
       const hasExposedModels =
         !context.config[McpNamespace].hideComponents?.allModels &&
         Boolean(cruds) &&
